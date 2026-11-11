@@ -4,19 +4,50 @@ severity: info
 
 ## Example
 
-On every multiline variable assignment
+On every multiline variable or flag assignment
 
 ```
 A = "\
     a \
 b \
+        c \
 "
 ```
 
 ## Why is this bad?
 
-For better readability the [Yocto project style guide](https://docs.yoctoproject.org/contributor-guide/recipe-style-guide.html#variable-formatting)
-suggests to use a common indent (minimum 4 spaces) matching the first ``"`` on the starting line
+For better readability every line of a multiline assignment should use the same indent.
+
+The style of the [Yocto project style guide](https://docs.yoctoproject.org/contributor-guide/recipe-style-guide.html#variable-formatting)
+is the alignment with the opening quote (`OPTION_A` and `OPTION_B`).
+oelint-adv also supports a fixed indent (default: 4 spaces, `OPTION_C`).
+The default style is `auto`, which accepts both.
+
+```
+OPTION_A = "a \
+            b \
+"
+
+OPTION_B = "\
+            a \
+            b \
+"
+
+OPTION_C = "\
+    a \
+    b \
+"
+```
+
+If the value starts on the line of the opening quote (`OPTION_A`), the lines have to be aligned with the quote.
+Otherwise (`OPTION_B` and `OPTION_C`) the first line that uses one of the two indents sets the style,
+all other lines of the value have to use the same one, no additional levels are valid.
+That includes the continuation lines of inline python expressions or shell statements.
+A closing quote on its own line always starts at the beginning of the line, whatever style is used.
+Which of the two styles is valid can be enforced through configuration, see below.
+
+The position of the opening and closing quotes is checked by
+[oelint.vars.multilinequote](https://github.com/priv-kweihmann/oelint-adv/blob/master/docs/wiki/oelint.vars.multilinequote.md)
 
 ## Ways to fix it
 
@@ -24,15 +55,52 @@ suggests to use a common indent (minimum 4 spaces) matching the first ``"`` on t
 A = "\
     a \
     b \
+    c \
 "
 ```
 
-a valid alternative is
+The `--fix` will move every line to the indent of the style used.
+If no line uses a valid indent, the one closest to the indent of the first line is used.
+
+## Configuration
+
+The fixed indent can be changed through the constant `oelint-multilineident/indent` (list of integers, default: `[4]`).
+The last valid entry (greater than 0) is used, so the value can be overridden, but also be
+added with the `+` prefix of `--constantmods`. Entries that aren't a positive integer are ignored.
+
+```json
+{
+    "oelint-multilineident": {
+        "indent": [2]
+    }
+}
+```
+
+Which of the two indents is valid can be set through the constant `oelint-multilineident/style`
+(list of strings, default: `["auto"]`, the last valid entry is used)
+
+* `auto`: the style is detected per assignment, the first line that uses the fixed indent or the alignment
+  with the opening quote sets it. Different assignments may use different styles,
+  set `indent` or `quote` to enforce one of them.
+* `indent`: only the fixed indent
+* `quote`: only the alignment with the opening quote, as in the example of the style guide
 
 ```
-A = "a \
-     b \
+FOO = "\
+       a \
+       b \
 "
 ```
 
-The `--fix` will determine the style used automatically based on the content of the first line
+If the value starts on the line of the opening quote, the lines have to be aligned with the quote in any case.
+To use the fixed indent for those as well, enable
+[oelint.vars.multilinequote](https://github.com/priv-kweihmann/oelint-adv/blob/master/docs/wiki/oelint.vars.multilinequote.md),
+which moves the value into a line of its own.
+
+```json
+{
+    "oelint-multilineident": {
+        "style": ["quote"]
+    }
+}
+```
