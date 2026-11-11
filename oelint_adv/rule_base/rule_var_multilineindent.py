@@ -1,9 +1,10 @@
-from typing import List, Tuple
+from typing import List, Tuple, Union
 
-from oelint_parser.cls_item import Variable
+from oelint_parser.cls_item import FlagAssignment, Variable
 from oelint_parser.cls_stash import Stash
 
 from oelint_adv.cls_rule import Rule
+from oelint_adv.rule_base.multiline_helper import QUOTES, apply_segments, get_indent, get_items, get_quote_column, get_segments, get_style
 
 
 class VarMultiLineIndent(Rule):
@@ -12,95 +13,71 @@ class VarMultiLineIndent(Rule):
                          severity='info',
                          message='On a multiline assignment, line indent is desirable. {a} set, {b} desirable')
 
-    def __line_stats(self, i: Variable) -> Tuple[int, int, List[Tuple[int, int, str]]]:
-        _map = []
+    @staticmethod
+    def __indent_of(line: str) -> int:
+        return len(line) - len(line.lstrip())
 
-        _lines = i.VarValueStripped.replace('\x1b"', '"').split('\x1b')
-        non_empty_line_indent = 4
-        first_line_has_content = False
-        last_line_indent = 0
-        if _lines[0].strip():
-            first_line_has_content = True
-            try:
-                non_empty_line_indent = i.Raw.index(_lines[0])
-                last_line_indent = non_empty_line_indent
-            except ValueError:
-                non_empty_line_indent = i.Raw.replace(
-                    '\\"', '"').index(_lines[0])
-                last_line_indent = non_empty_line_indent
+    def __line_stats(self, item: Union[Variable, FlagAssignment], segments: List[str]) -> Tuple[int, List[Tuple[int, int, List[int]]]]:
+        """Get the indent to use and the actual and allowed indents of every line to be checked
 
-        for index, value in enumerate(_lines):
-            if value.strip(' \x1b'):
-                if first_line_has_content and index == 0:
-                    _map.append(
-                        (0, len(value) - len(value.lstrip()), value.lstrip()))
-                else:
-                    _map.append((non_empty_line_indent, len(value) - len(value.lstrip()),
-                                " " * non_empty_line_indent + value.lstrip()))
+        Lines are indented by the configured indent or aligned with the opening quote,
+        as configured by oelint-multilineident/style.
+        If the value starts on the line of the opening quote, only the alignment is valid.
+        With the style 'auto' the first line that uses one of them sets the style of the whole value.
+        A closing quote on its own line always starts at the beginning of the line.
+
+        Args:
+            item (Union[Variable, FlagAssignment]): item the lines belong to
+            segments (List[str]): lines of the value, see multiline_helper.get_segments
+
+        Returns:
+            Tuple[int, List[Tuple[int, int, List[int]]]]: indent to use, index, actual and allowed indents of the lines
+        """
+        if len(segments) < 2:
+            return (0, [])
+        lines = []
+        for index, line in enumerate(segments[1:], start=1):
+            if not line.strip() or line.strip() in QUOTES:
+                continue
+            lines.append((index, self.__indent_of(line)))
+        style = get_style()
+        column = get_quote_column(item, segments)
+        res = []
+        indent = 0
+        if lines:
+            if segments[0][1:].strip() or style == 'quote':
+                allowed = [column]
+            elif style == 'indent':
+                allowed = [get_indent()]
             else:
-                _map.append((0, 0, value.lstrip()))
-
-        return (last_line_indent, non_empty_line_indent, _map)
+                allowed = [get_indent(), column]
+            used = [actual for _, actual in lines if actual in allowed]
+            indent = used[0] if used else min(allowed, key=lambda x, a=lines[0][1]: (abs(x - a), x))
+            res = [(index, actual, [indent]) for index, actual in lines]
+        if segments[-1].strip() in QUOTES:
+            res.append((len(segments) - 1, self.__indent_of(segments[-1]), [0]))
+        return (indent, res)
 
     def check(self, _file: str, stash: Stash) -> List[Rule.Finding]:
         res = []
-        items: List[Variable] = stash.GetItemsFor(
-            filename=_file, classifier=Variable.CLASSIFIER)
-        for i in items:
-            if not i.IsMultiLine():
-                continue
-            _, _, _indent_map = self.__line_stats(i)
-            for index, _line in enumerate(_indent_map):
-                expected, actual, _ = _line
-                if expected != actual:
+        for i in get_items(stash, _file):
+            _, lines = self.__line_stats(i, get_segments(i))
+            for index, actual, allowed in lines:
+                if actual not in allowed:
                     res += self.finding(i.Origin, i.InFileLine + index,
-                                        self.format_message(a=actual, b=expected), blockoffset=i.InFileLine)
+                                        self.format_message(a=actual, b=' or '.join(str(x) for x in allowed)),
+                                        blockoffset=i.InFileLine)
         return res
 
     def fix(self, _file: str, stash: Stash) -> List[str]:
         res = []
-        items: List[Variable] = stash.GetItemsFor(
-            filename=_file, classifier=Variable.CLASSIFIER)
-        for i in items:
-            if not i.IsMultiLine():
-                continue  # pragma: no cover
-            _lines = i.VarValueStripped.split('\x1b')
-            _last_line_indent, _standard_indent, _indent_map = self.__line_stats(
-                i)
-
-            def _rreplace(in_: str, needle: str, repl: str) -> str:
-                return in_[::-1].replace(needle[::-1], repl[::-1], 1)[::-1]
-
-            fix_applied = False
-            for index, value in enumerate(_lines):
-                if value != _indent_map[index][2]:
-                    if not value.strip():
-                        continue
-                    replacement = _indent_map[index][2]
-                    fix_applied = True
-                    # Note: we need to start replacing from the back of the string
-                    # as otherwise a last line containing only whitespace
-                    # will affect prior lines
-                    i.VarValue = _rreplace(i.VarValue, value, replacement)
-                    i.Raw = _rreplace(i.Raw, value, replacement)
-                    i.RealRaw = _rreplace(i.RealRaw, value, replacement)
-
-            _last_line = i.VarValue.split('\x1b')[-1]
-            _last_line_stripped = _last_line.strip()
-            if len(_last_line_stripped) > 1:
-                _last_line_expected = f'{" " * _standard_indent + _last_line_stripped}'
-            else:
-                _last_line_expected = f'{" " * _last_line_indent + _last_line_stripped}'
-
-            if _last_line != _last_line_expected and _last_line.strip('"\''):
-                i.VarValue = _rreplace(
-                    i.VarValue, _last_line, _last_line_expected)
-                i.Raw = _rreplace(i.Raw, _last_line, _last_line_expected)
-                i.RealRaw = _rreplace(
-                    i.RealRaw, _last_line, _last_line_expected)
-                fix_applied = True
-
-            if fix_applied:
-                res.append(_file)  # pragma: no cover
-
+        for i in get_items(stash, _file):
+            segments = get_segments(i)
+            _, lines = self.__line_stats(i, segments)
+            for index, actual, allowed in lines:
+                if actual not in allowed:
+                    target = min(allowed, key=lambda x, a=actual: (abs(x - a), x))
+                    segments[index] = ' ' * target + segments[index].lstrip()
+            if apply_segments(i, segments):
+                res.append(_file)
         return res
