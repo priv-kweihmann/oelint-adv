@@ -363,3 +363,73 @@ class TestClassOelintVarsSpecific(TestBaseClass):
         _extra_opts = [
             '--constantmod={mod}'.format(mod=self._create_tempfile('constmod', __cnt))]
         self.check_for_id(self._create_args(input_, _extra_opts), id_, occurrence)
+
+    @pytest.mark.parametrize('id_', ['oelint.vars.specific'])
+    @pytest.mark.parametrize('occurrence', [0])
+    @pytest.mark.parametrize('input_',
+                             [
+                                 {
+                                     'oelint_adv_test.bb':
+                                     '''
+                                     RDEPENDS:${PN}-mypackage = "foo"
+                                     FILES:${PN}-mytests-mypackage = "/foo"
+                                     INSANE_SKIP:${BPN}-mypackage = "foo"
+                                     ''',
+                                 },
+                             ],
+                             )
+    def test_good_package_suffixes(self, input_, id_, occurrence):
+        __cnt = '''
+        {
+            "oelint-vars-specific": {
+                "package-suffixes": [
+                    "mypackage",
+                    "mytests-mypackage"
+                ]
+            }
+        }
+        '''
+        _extra_opts = [
+            '--constantmod=+{mod}'.format(mod=self._create_tempfile('constmod', __cnt))]
+        self.check_for_id(self._create_args(input_, _extra_opts), id_, occurrence)
+
+    @pytest.mark.parametrize('id_', ['oelint.vars.specific'])
+    @pytest.mark.parametrize('occurrence', [1])
+    @pytest.mark.parametrize('input_',
+                             [
+                                 {
+                                     'oelint_adv_test.bb':
+                                     'RDEPENDS:${PN}-mypackage = "foo"',
+                                 },
+                             ],
+                             )
+    def test_bad_package_suffixes_not_configured(self, input_, id_, occurrence):
+        self.check_for_id(self._create_args(input_), id_, occurrence)
+
+    @pytest.mark.parametrize('id_', ['oelint.vars.specific'])
+    @pytest.mark.parametrize('occurrence', [1])
+    @pytest.mark.parametrize('input_',
+                             [
+                                 {
+                                     'oelint_adv_test.bb':
+                                     'RDEPENDS:${PN}-mypackag = "foo"',
+                                 },
+                                 {
+                                     'oelint_adv_test.bb':
+                                     'RDEPENDS:mypackage = "foo"',
+                                 },
+                             ],
+                             )
+    def test_bad_package_suffixes_typo(self, input_, id_, occurrence):
+        __cnt = '''
+        {
+            "oelint-vars-specific": {
+                "package-suffixes": [
+                    "mypackage"
+                ]
+            }
+        }
+        '''
+        _extra_opts = [
+            '--constantmod=+{mod}'.format(mod=self._create_tempfile('constmod', __cnt))]
+        self.check_for_id(self._create_args(input_, _extra_opts), id_, occurrence)
