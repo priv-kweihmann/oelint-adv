@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Set
 
 from oelint_parser.cls_item import Variable
 from oelint_parser.cls_stash import Stash
@@ -15,6 +15,19 @@ class VarPnBpnUsage(Rule):
                          message="'{a}' is set specific to ['{b}'], but isn't known from PACKAGES, MACHINE, DISTRO or resources",
                          run_on=[Classification.RECIPE, Classification.BBCLASS])
 
+    @staticmethod
+    def __get_names(path: str) -> Set[str]:
+        """Get a list of names from the constants
+
+        Args:
+            path (str): path of the constant
+
+        Returns:
+            Set[str]: the names, empty if the constant isn't a list
+        """
+        values = CONSTANTS.GetByPath(path)
+        return set(values) if isinstance(values, list) else set()
+
     def check(self, _file: str, stash: Stash) -> List[Rule.Finding]:
         res = []
         items: List[Variable] = stash.GetItemsFor(
@@ -29,6 +42,8 @@ class VarPnBpnUsage(Rule):
         _builtin_classes = ['class-native', 'class-target',
                             'class-nativesdk', 'class-cross']
         _operations = ['append', 'prepend', 'remove']
+        _fstypes = self.__get_names('oelint-vars-specific/image-fstypes')
+        _fstype_vars = self.__get_names('oelint-vars-specific/image-fstype-variables')
         for i in items:
             subs = [(x, stash.ExpandTerm(_file, x)) for x in i.SubItems]
             if i.VarName.startswith('SRCREV_') and not i.VarName.startswith('SRCREV_FORMAT'):
@@ -50,6 +65,8 @@ class VarPnBpnUsage(Rule):
                     continue  # pragma: nocover_3.9 - coverage looks buggy on 3.9
                 if _comp and (RegexRpl.match(_comp, expanded) or RegexRpl.match(_comp, sub)):
                     continue  # pragma: nocover_3.9 - coverage looks buggy on 3.9
+                if i.VarName in _fstype_vars and sub in _fstypes:
+                    continue
                 if expanded.startswith('task-'):
                     continue
                 if expanded.startswith('pn-'):
