@@ -132,8 +132,16 @@
         ]
     },
     "oelint-multilineident": {
+        "ignore-vars": [],
         "indent": [
             4
+        ],
+        "max-width": [
+            80
+        ],
+        "wrap-vars": [
+            "DESCRIPTION",
+            "SUMMARY"
         ]
     },
     "oelint-require-file-ignore": [],
