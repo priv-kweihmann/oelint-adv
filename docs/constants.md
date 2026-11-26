@@ -109,6 +109,7 @@ then the resulting file named `oelint.constants.json` places into the layer root
 | functions/order            | list | preferred order of core functions          | `oelint_parse.constants.CONSTANT.FunctionsOrder`           |
 | images/known-classes       | list | bbclasses to be known to be used in images | `oelint_parse.constants.CONSTANT.ImagesClasses`            |
 | images/known-variables     | list | variables known to be used in images       | `oelint_parse.constants.CONSTANT.ImagesVariables`          |
+| packages/known             | list | packages not visible in the recipe         | `oelint_parse.constants.CONSTANT.PackagesKnown`            |
 | replacements/distros       | list | known distro overrides                     | `oelint_parse.constants.CONSTANT.DistrosKnown`             |
 | replacements/machines      | list | known machine overrides                    | `oelint_parse.constants.CONSTANT.MachinesKnown`            |
 | replacements/mirrors       | dict | known mirrors                              | `oelint_parse.constants.CONSTANT.MirrorsKnown`             |
@@ -118,6 +119,9 @@ then the resulting file named `oelint.constants.json` places into the layer root
 | variables/protected        | list | variables not to be used in recipes        | `oelint_parse.constants.CONSTANT.VariablesProtected`       |
 | variables/protected-append | list | variables not to be used in bbappends      | `oelint_parse.constants.CONSTANT.VariablesProtectedAppend` |
 | variables/suggested        | list | suggested variable in a recipe             | `oelint_parse.constants.CONSTANT.VariablesSuggested`       |
+
+`packages/known` lists packages, that a class creates at parse time, so they can't be seen in `PACKAGES`.
+A `${PN}` in an entry is replaced by the name of the recipe.
 
 ## Adding more user specific constants
 
