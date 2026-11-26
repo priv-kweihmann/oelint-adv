@@ -80,6 +80,23 @@
             "LIC_FILES_CHKSUM"
         ]
     },
+    "oelint-featurescheck-vars": [
+        "ANY_OF_COMBINED_FEATURES",
+        "ANY_OF_DISTRO_FEATURES",
+        "ANY_OF_IMAGE_FEATURES",
+        "ANY_OF_MACHINE_FEATURES",
+        "ANY_OF_TUNE_FEATURES",
+        "CONFLICT_COMBINED_FEATURES",
+        "CONFLICT_DISTRO_FEATURES",
+        "CONFLICT_IMAGE_FEATURES",
+        "CONFLICT_MACHINE_FEATURES",
+        "CONFLICT_TUNE_FEATURES",
+        "REQUIRED_COMBINED_FEATURES",
+        "REQUIRED_DISTRO_FEATURES",
+        "REQUIRED_IMAGE_FEATURES",
+        "REQUIRED_MACHINE_FEATURES",
+        "REQUIRED_TUNE_FEATURES"
+    ],
     "oelint-inappropriate-status-classifiers": [
         "oe-specific",
         "OE specific",
