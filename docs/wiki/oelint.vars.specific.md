@@ -44,3 +44,17 @@ A ``${PN}-<suffix>`` or ``${BPN}-<suffix>`` override is then accepted, if ``<suf
 Overrides for image types like ``IMAGE_CMD:ext4``, ``EXTRA_IMAGECMD:ext4`` or ``IMAGE_TYPEDEP:ubi`` are accepted, if the type is in
 ``oelint-vars-specific/image-fstypes``. The variables, that are checked this way, are listed in
 ``oelint-vars-specific/image-fstype-variables``.
+
+If a variable uses names as override, that can't be known to the linter (e.g. the name of a user or a group),
+list the variable in the constants key ``oelint-vars-specific/ignore-vars``.
+The overrides of these variables are not checked at all. Only exact variable names are supported, no wildcards.
+
+```json
+{
+  "oelint-vars-specific": {
+    "ignore-vars": [
+      "MY_USER_ID"
+    ]
+  }
+}
+```
