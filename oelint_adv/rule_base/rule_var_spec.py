@@ -45,7 +45,10 @@ class VarPnBpnUsage(Rule):
         _fstypes = self.__get_names('oelint-vars-specific/image-fstypes')
         _fstype_vars = self.__get_names('oelint-vars-specific/image-fstype-variables')
         _pkg_suffixes = self.__get_names('oelint-vars-specific/package-suffixes')
+        _ignore_vars = self.__get_names('oelint-vars-specific/ignore-vars')
         for i in items:
+            if i.VarName in _ignore_vars:
+                continue
             subs = [(x, stash.ExpandTerm(_file, x)) for x in i.SubItems]
             if i.VarName.startswith('SRCREV_') and not i.VarName.startswith('SRCREV_FORMAT'):
                 _split = '_'.join(i.VarName.split('_')[1:])

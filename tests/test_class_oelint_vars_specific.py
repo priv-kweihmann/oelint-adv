@@ -433,3 +433,103 @@ class TestClassOelintVarsSpecific(TestBaseClass):
         _extra_opts = [
             '--constantmod=+{mod}'.format(mod=self._create_tempfile('constmod', __cnt))]
         self.check_for_id(self._create_args(input_, _extra_opts), id_, occurrence)
+
+    @pytest.mark.parametrize('id_', ['oelint.vars.specific'])
+    @pytest.mark.parametrize('input_',
+                             [
+                                 {
+                                     'oelint_adv_test.bb':
+                                     'MY_USER_ID:some_user = "1000"',
+                                 },
+                                 {
+                                     'oelint_adv_test.bb':
+                                     '''
+                                     MY_USER_ID:some_user = "1000"
+                                     MY_GROUP_ID:other_user = "1001"
+                                     MY_USER_ID:some_user:append = "1"
+                                     ''',
+                                 },
+                             ],
+                             )
+    def test_good_ignore_vars(self, input_, id_):
+        __cnt = '''
+        {
+            "oelint-vars-specific": {
+                "ignore-vars": [
+                    "MY_USER_ID",
+                    "MY_GROUP_ID"
+                ]
+            }
+        }
+        '''
+        _extra_opts = [
+            '--constantmod=+{mod}'.format(mod=self._create_tempfile('constmod', __cnt))]
+        self.check_for_id(self._create_args(input_, _extra_opts), id_, 0)
+
+    @pytest.mark.parametrize('id_', ['oelint.vars.specific'])
+    @pytest.mark.parametrize('occurrence', [1])
+    @pytest.mark.parametrize('input_',
+                             [
+                                 {
+                                     'oelint_adv_test.bb':
+                                     'MY_USER_ID:some_user = "1000"',
+                                 },
+                             ],
+                             )
+    def test_bad_ignore_vars_not_configured(self, input_, id_, occurrence):
+        self.check_for_id(self._create_args(input_), id_, occurrence)
+
+    @pytest.mark.parametrize('id_', ['oelint.vars.specific'])
+    @pytest.mark.parametrize('occurrence', [1])
+    @pytest.mark.parametrize('input_',
+                             [
+                                 {
+                                     'oelint_adv_test.bb':
+                                     'MY_USER_ID_OTHER:some_user = "1000"',
+                                 },
+                                 {
+                                     'oelint_adv_test.bb':
+                                     'MY_USER:some_user = "1000"',
+                                 },
+                                 {
+                                     'oelint_adv_test.bb':
+                                     'my_user_id:some_user = "1000"',
+                                 },
+                             ],
+                             )
+    def test_bad_ignore_vars_exact_match(self, input_, id_, occurrence):
+        __cnt = '''
+        {
+            "oelint-vars-specific": {
+                "ignore-vars": [
+                    "MY_USER_ID"
+                ]
+            }
+        }
+        '''
+        _extra_opts = [
+            '--constantmod=+{mod}'.format(mod=self._create_tempfile('constmod', __cnt))]
+        self.check_for_id(self._create_args(input_, _extra_opts), id_, occurrence)
+
+    @pytest.mark.parametrize('id_', ['oelint.vars.specific'])
+    @pytest.mark.parametrize('occurrence', [1])
+    @pytest.mark.parametrize('input_',
+                             [
+                                 {
+                                     'oelint_adv_test.bb':
+                                     'MY_USER_ID:some_user = "1000"',
+                                 },
+                             ],
+                             )
+    @pytest.mark.parametrize('ignore_vars', ['[]', '"MY_USER_ID"', '{"MY_USER_ID": true}', '42'])
+    def test_bad_ignore_vars_invalid(self, input_, id_, occurrence, ignore_vars):
+        __cnt = '''
+        {{
+            "oelint-vars-specific": {{
+                "ignore-vars": {value}
+            }}
+        }}
+        '''.format(value=ignore_vars)
+        _extra_opts = [
+            '--constantmod=+{mod}'.format(mod=self._create_tempfile('constmod', __cnt))]
+        self.check_for_id(self._create_args(input_, _extra_opts), id_, occurrence)
