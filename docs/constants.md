@@ -41,6 +41,9 @@ available
 | ``yocto``                | meta-poky from poky/meta-yocto          |
 | ``yoctobsp``             | meta-yocto-bsp from poky/meta-yocto     |
 
+You can also use the aliases like `meta-oe-webserver` for `webserver`.
+The current data implementation supports old and new LAYERNAMEs as well as the classic folder names.
+
 ## layer specific constants
 
 You can create a layer specific constants file, which is automatically loaded by the linter, if any recipe from that
