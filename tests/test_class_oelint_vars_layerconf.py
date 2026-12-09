@@ -27,11 +27,33 @@ class TestClassOelintVarsLayerConf(TestBaseClass):
         'LICENSE_PATH',
     ])
     @pytest.mark.parametrize('operation', ['=', ':=', '.=', '=.', '+=', '=+', ' =+'])
-    def test_good(self, id_, var, operation, occurrence):
+    def test_good_old(self, id_, var, operation, occurrence):
         input_ = {
             'conf/layer.conf': self.__generate_sample_code(var, operation),
         }
-        self.check_for_id(self._create_args(input_), id_, occurrence)
+        self.check_for_id(self._create_args(
+            input_, ['--release=blacksail']), id_, occurrence)
+
+    @pytest.mark.parametrize('id_', ['oelint.vars.layerconf'])
+    @pytest.mark.parametrize('occurrence', [0])
+    @pytest.mark.parametrize('var', [
+        'LAYERNAME',
+        'LAYERDEPENDS_foo',
+        'LAYERRECOMMENDS_foo',
+        'LAYERSERIES_COMPAT_foo',
+        'LAYERVERSION_foo',
+        'LAYERDEPENDS',
+        'LAYERRECOMMENDS',
+        'LAYERSERIES_COMPAT',
+        'LAYERVERSION',
+    ])
+    @pytest.mark.parametrize('operation', ['=', ':=', '.=', '=.', '+=', '=+', ' =+'])
+    def test_good_newformat(self, id_, var, operation, occurrence):
+        input_ = {
+            'conf/layer.conf': self.__generate_sample_code(var, operation),
+        }
+        self.check_for_id(self._create_args(
+            input_, ['--release=garburn']), id_, occurrence)
 
     @pytest.mark.parametrize('id_', ['oelint.vars.layerconf'])
     @pytest.mark.parametrize('occurrence', [0])
@@ -91,3 +113,21 @@ class TestClassOelintVarsLayerConf(TestBaseClass):
             'conf/layer.conf': self.__generate_sample_code(var, operation),
         }
         self.check_for_id(self._create_args(input_), id_, occurrence)
+
+    @pytest.mark.parametrize('id_', ['oelint.vars.layerconf'])
+    @pytest.mark.parametrize('occurrence', [1])
+    @pytest.mark.parametrize('var', [
+        "BBFILES",
+        "BBFILES_DYNAMIC",
+        "BBFILE_COLLECTIONS",
+        "BBPATH",
+        "HOSTTOOLS_NONFATAL",
+        "LICENSE_PATH",
+    ])
+    @pytest.mark.parametrize('operation', ['=', ':=', '.=', '=.', '+=', '=+', ' =+'])
+    def test_bad_newformat(self, id_, var, operation, occurrence):
+        input_ = {
+            'conf/layer.conf': self.__generate_sample_code(var, operation),
+        }
+        self.check_for_id(self._create_args(
+            input_, ['--release=garburn']), id_, occurrence)

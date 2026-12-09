@@ -59,7 +59,9 @@
             "BBFILE_COLLECTIONS",
             "BBPATH",
             "HOSTTOOLS_NONFATAL",
-            "LICENSE_PATH"
+            "LICENSE_PATH",
+            "LAYERDEPENDS",
+            "LAYERRECOMMENDS"
         ],
         "machine-conf-only": [
             "MACHINE",
@@ -282,6 +284,8 @@
             "FILESPATH",
             "LAYERDEPENDS",
             "LAYERDIR",
+            "LAYERNAME",
+            "LAYERRECOMMENDS",
             "LAYERVERSION",
             "MIRRORS",
             "MULTI_PROVIDER_WHITELIST",
