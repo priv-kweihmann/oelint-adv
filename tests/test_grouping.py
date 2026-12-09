@@ -18,7 +18,8 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_)
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['test1.bb'] in res
         assert ['test2.bb'] in res
@@ -32,7 +33,8 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_)
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['test1.bb', 'test1.bbappend'] in res
 
@@ -45,7 +47,8 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_)
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['test1_1.0.bb', 'test1_%.bbappend'] in res
 
@@ -58,7 +61,8 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_)
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['test1_1.0.bb', 'test1_1.%.bbappend'] in res
 
@@ -71,7 +75,8 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_)
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['test1_1.0.bb'] in res
         assert ['test1_2.%.bbappend'] in res
@@ -87,7 +92,8 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_)
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['test1.bb', 'test1.bbappend'] in res
         assert ['test1-debug.bb', 'test1-debug.bbappend'] in res
@@ -102,7 +108,8 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_)
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['layer.conf', 'test1_1.0.bb'] in res
         assert ['layer.conf', 'test2_1.0.bb'] in res
@@ -118,7 +125,43 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_, ['--mode=all'])
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
+
+        assert ['layer.conf', 'test1_1.0.bb'] in res
+        assert ['layer.conf', 'test2_1.0.bb'] in res
+        assert ['layer.conf'] in res
+
+    def test_all_layervars(self):
+        from oelint_adv.core import group_files
+
+        input_ = {
+            'conf/layer.conf': '',
+            'conf/layervars.conf': '',
+            'test1_1.0.bb': '',
+            'test2_1.0.bb': ''
+        }
+
+        args = self._create_args(input_, ['--mode=all'])
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
+
+        assert ['layer.conf', 'layervars.conf', 'test1_1.0.bb'] in res
+        assert ['layer.conf', 'layervars.conf', 'test2_1.0.bb'] in res
+        assert ['layer.conf', 'layervars.conf'] in res
+
+    def test_all_nolayervars(self):
+        from oelint_adv.core import group_files
+
+        input_ = {
+            'conf/layer.conf': '',
+            'test1_1.0.bb': '',
+            'test2_1.0.bb': ''
+        }
+
+        args = self._create_args(input_, ['--mode=all'])
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['layer.conf', 'test1_1.0.bb'] in res
         assert ['layer.conf', 'test2_1.0.bb'] in res
@@ -134,7 +177,8 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_)
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['test1_1.0.bb'] in res
         assert ['test2_1.0.bb'] in res
@@ -150,7 +194,8 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_, ['--mode=all'])
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['mydistro.conf', 'test1_1.0.bb'] in res
         assert ['mydistro.conf', 'test2_1.0.bb'] in res
@@ -166,7 +211,8 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_)
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['test1_1.0.bb'] in res
         assert ['test2_1.0.bb'] in res
@@ -182,7 +228,8 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_, ['--mode=all'])
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['mymachine.conf', 'test1_1.0.bb'] in res
         assert ['mymachine.conf', 'test2_1.0.bb'] in res
@@ -200,7 +247,8 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_)
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
         assert ['layer.conf', 'test1_1.0.bb'] in res
         assert ['layer.conf', 'test2_1.0.bb'] in res
@@ -220,10 +268,13 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_, ['--mode=all'])
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
-        assert ['layer.conf', 'mymachine.conf', 'mydistro.conf', 'test1_1.0.bb'] in res
-        assert ['layer.conf', 'mymachine.conf', 'mydistro.conf', 'test2_1.0.bb'] in res
+        assert ['layer.conf', 'mymachine.conf',
+                'mydistro.conf', 'test1_1.0.bb'] in res
+        assert ['layer.conf', 'mymachine.conf',
+                'mydistro.conf', 'test2_1.0.bb'] in res
         assert ['layer.conf'] in res
         assert ['mymachine.conf'] in res
         assert ['mydistro.conf'] in res
@@ -242,16 +293,25 @@ class TestGrouping(TestBaseClass):
         }
 
         args = self._create_args(input_, ['--mode=all'])
-        res = [self.__flatten_file_names(x[0]) for x in group_files(args.files, args.mode)]
+        res = [self.__flatten_file_names(x[0])
+               for x in group_files(args.files, args.mode)]
 
-        assert ['layer.conf', 'mymachine.conf', 'mydistro.conf', 'test1_1.0.bb'] in res
-        assert ['layer.conf', 'mymachine2.conf', 'mydistro.conf', 'test1_1.0.bb'] in res
-        assert ['layer.conf', 'mymachine.conf', 'mydistro2.conf', 'test1_1.0.bb'] in res
-        assert ['layer.conf', 'mymachine2.conf', 'mydistro2.conf', 'test1_1.0.bb'] in res
-        assert ['layer.conf', 'mymachine.conf', 'mydistro.conf', 'test2_1.0.bb'] in res
-        assert ['layer.conf', 'mymachine2.conf', 'mydistro.conf', 'test2_1.0.bb'] in res
-        assert ['layer.conf', 'mymachine.conf', 'mydistro2.conf', 'test2_1.0.bb'] in res
-        assert ['layer.conf', 'mymachine2.conf', 'mydistro2.conf', 'test2_1.0.bb'] in res
+        assert ['layer.conf', 'mymachine.conf',
+                'mydistro.conf', 'test1_1.0.bb'] in res
+        assert ['layer.conf', 'mymachine2.conf',
+                'mydistro.conf', 'test1_1.0.bb'] in res
+        assert ['layer.conf', 'mymachine.conf',
+                'mydistro2.conf', 'test1_1.0.bb'] in res
+        assert ['layer.conf', 'mymachine2.conf',
+                'mydistro2.conf', 'test1_1.0.bb'] in res
+        assert ['layer.conf', 'mymachine.conf',
+                'mydistro.conf', 'test2_1.0.bb'] in res
+        assert ['layer.conf', 'mymachine2.conf',
+                'mydistro.conf', 'test2_1.0.bb'] in res
+        assert ['layer.conf', 'mymachine.conf',
+                'mydistro2.conf', 'test2_1.0.bb'] in res
+        assert ['layer.conf', 'mymachine2.conf',
+                'mydistro2.conf', 'test2_1.0.bb'] in res
         assert ['layer.conf'] in res
         assert ['mymachine.conf'] in res
         assert ['mymachine2.conf'] in res

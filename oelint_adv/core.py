@@ -132,8 +132,13 @@ def group_files(files: Iterable[str], mode: str) -> List[Tuple[List[str], List[s
         res[_filename_key].add(f)
 
     # layer.confs
-    _conf_layer = sorted([x for x in files if os.path.basename(
-        x) == 'layer.conf'], key=lambda index: files.index(index))
+    _conf_layer = []
+    for x in sorted([x for x in files], key=lambda index: files.index(index)):  # noqa: C416
+        if os.path.basename(x) == 'layer.conf':
+            _conf_layer.append(x)
+            _needle = os.path.join(os.path.dirname(x), 'layervars.conf')
+            if os.path.exists(_needle):
+                _conf_layer.append(_needle)
 
     _product_matrix = []
     _conf_machine = []
