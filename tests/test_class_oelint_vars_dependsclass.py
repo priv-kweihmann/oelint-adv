@@ -42,7 +42,7 @@ class TestClassOelintVarsClass(TestBaseClass):
     def test_bad(self, input_, id_, occurrence):
         self.check_for_id(self._create_args(input_), id_, occurrence)
 
-    @pytest.mark.parametrize('id_', ['oelint.vars.dependsappend'])
+    @pytest.mark.parametrize('id_', ['oelint.vars.dependsclass'])
     @pytest.mark.parametrize('occurrence', [0])
     @pytest.mark.parametrize('input_',
                              [
@@ -67,6 +67,16 @@ class TestClassOelintVarsClass(TestBaseClass):
                                  {
                                      'oelint_adv_test.bb':
                                      'DEPENDS = "nativesdk-foo"',
+                                 },
+                                 {
+                                     'oelint_adv_test.bb':
+                                     '''
+                                     inherit nativesdk
+                                     DEPENDS = " \\
+                                        nativesdk-foo \\
+                                        foo-native \\
+                                     "
+                                     ''',
                                  },
                              ],
                              )
