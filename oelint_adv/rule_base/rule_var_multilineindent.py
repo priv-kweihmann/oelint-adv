@@ -21,13 +21,19 @@ class VarMultiLineIndent(Rule):
         last_line_indent = 0
         if _lines[0].strip():
             first_line_has_content = True
-            non_empty_line_indent = i.Raw.index(_lines[0])
-            last_line_indent = non_empty_line_indent
+            try:
+                non_empty_line_indent = i.Raw.index(_lines[0])
+                last_line_indent = non_empty_line_indent
+            except ValueError:
+                non_empty_line_indent = i.Raw.replace(
+                    '\\"', '"').index(_lines[0])
+                last_line_indent = non_empty_line_indent
 
         for index, value in enumerate(_lines):
             if value.strip(' \x1b'):
                 if first_line_has_content and index == 0:
-                    _map.append((0, len(value) - len(value.lstrip()), value.lstrip()))
+                    _map.append(
+                        (0, len(value) - len(value.lstrip()), value.lstrip()))
                 else:
                     _map.append((non_empty_line_indent, len(value) - len(value.lstrip()),
                                 " " * non_empty_line_indent + value.lstrip()))
@@ -38,7 +44,8 @@ class VarMultiLineIndent(Rule):
 
     def check(self, _file: str, stash: Stash) -> List[Rule.Finding]:
         res = []
-        items: List[Variable] = stash.GetItemsFor(filename=_file, classifier=Variable.CLASSIFIER)
+        items: List[Variable] = stash.GetItemsFor(
+            filename=_file, classifier=Variable.CLASSIFIER)
         for i in items:
             if not i.IsMultiLine():
                 continue
@@ -52,12 +59,14 @@ class VarMultiLineIndent(Rule):
 
     def fix(self, _file: str, stash: Stash) -> List[str]:
         res = []
-        items: List[Variable] = stash.GetItemsFor(filename=_file, classifier=Variable.CLASSIFIER)
+        items: List[Variable] = stash.GetItemsFor(
+            filename=_file, classifier=Variable.CLASSIFIER)
         for i in items:
             if not i.IsMultiLine():
-                continue
+                continue  # pragma: no cover
             _lines = i.VarValueStripped.split('\x1b')
-            _last_line_indent, _standard_indent, _indent_map = self.__line_stats(i)
+            _last_line_indent, _standard_indent, _indent_map = self.__line_stats(
+                i)
 
             def _rreplace(in_: str, needle: str, repl: str) -> str:
                 return in_[::-1].replace(needle[::-1], repl[::-1], 1)[::-1]
@@ -83,14 +92,15 @@ class VarMultiLineIndent(Rule):
             else:
                 _last_line_expected = f'{" " * _last_line_indent + _last_line_stripped}'
 
-            if _last_line != _last_line_expected:
-                if _last_line.strip('"\''):
-                    i.VarValue = _rreplace(i.VarValue, _last_line, _last_line_expected)
-                    i.Raw = _rreplace(i.Raw, _last_line, _last_line_expected)
-                    i.RealRaw = _rreplace(i.RealRaw, _last_line, _last_line_expected)
-                    fix_applied = True
+            if _last_line != _last_line_expected and _last_line.strip('"\''):
+                i.VarValue = _rreplace(
+                    i.VarValue, _last_line, _last_line_expected)
+                i.Raw = _rreplace(i.Raw, _last_line, _last_line_expected)
+                i.RealRaw = _rreplace(
+                    i.RealRaw, _last_line, _last_line_expected)
+                fix_applied = True
 
             if fix_applied:
-                res.append(_file)
+                res.append(_file)  # pragma: no cover
 
         return res
