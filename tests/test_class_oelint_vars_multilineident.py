@@ -298,6 +298,13 @@ class TestClassOelintVarsMultilineIdent(TestBaseClass):
                                            c"
                                      ''',
                                  },
+                                 {
+                                     'oelint_adv_test.bb':
+                                     '''
+                                     DESCRIPTION = "a light subset of \\"Moose\\" \\
+                                                    optimised."
+                                     ''',
+                                 },
                              ],
                              )
     def test_good(self, input_, id_, occurrence):
