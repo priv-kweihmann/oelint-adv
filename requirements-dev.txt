@@ -32,6 +32,6 @@ pytest-random-order == 1.2.0
 pytest-socket == 0.8.1
 pytest-sugar == 1.1.1
 pytest-tldr == 0.2.6
-pytest-xdist == 3.8.0
+pytest-xdist == 3.9.0
 twine == 7.0.0
 wheel ~= 0.48
