@@ -24,7 +24,7 @@ class TaskNetwork(Rule):
                                       attributeValue=task_names):
             if item.VarName in ['do_fetch']:
                 continue
-            if item.Flag in ['network'] and item.ValueStripped not in ['0']:
+            if item.Flag in ['network'] and item.ValueStripped not in ['0', 'False']:
                 res += self.finding(item.Origin, item.InFileLine,
                                     self.Msg.replace('{FUNC}', item.VarName))
         return res
