@@ -16,6 +16,13 @@ class TestClassOelintVarsValueQuoted(TestBaseClass):
                                      D = a"
                                      ''',
                                  },
+                                 {
+                                     'oelint_adv_test.bb':
+                                     '''
+                                     A = true
+                                     D = "False
+                                     ''',
+                                 },
                              ],
                              )
     def test_bad(self, input_, id_, occurrence):
@@ -32,6 +39,14 @@ class TestClassOelintVarsValueQuoted(TestBaseClass):
                                  {
                                      'oelint_adv_test.bb':
                                      'A += "b"',
+                                 },
+                                 {
+                                     'oelint_adv_test.bb':
+                                     'CLEANBROKEN = True',
+                                 },
+                                 {
+                                     'oelint_adv_test.bb':
+                                     'ALLOW_EMPTY:${PN} = False',
                                  },
                                  {
                                      'oelint_adv_test.bb':
