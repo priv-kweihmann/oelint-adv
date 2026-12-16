@@ -19,6 +19,9 @@ class VarQuoted(Rule):
             # Don't use VarValueStripped here as we explicitly want the quotes
             # at the beginning and the end of the value
             val_ = i.VarValue.strip()
+            # BitBake accepts unquoted True and False as boolean values
+            if val_ in ['True', 'False']:
+                continue
             if ((not val_.startswith('"') or not val_.endswith('"'))
                     and (not val_.startswith("'") or not val_.endswith("'"))):  # noqa: W503
                 res += self.finding(i.Origin, i.InFileLine)
