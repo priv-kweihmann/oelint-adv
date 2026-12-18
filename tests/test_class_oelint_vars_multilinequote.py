@@ -508,6 +508,65 @@ class TestClassOelintVarsMultilineQuote(TestBaseClass):
         args.fix = False
         self.check_for_id(args, id_, 0)
 
+    @pytest.mark.parametrize('id_', ['oelint.vars.multilinequote', 'oelint.vars.multilineident'])
+    @pytest.mark.parametrize('style,expected',
+                             [
+                                 (
+                                     'auto',
+                                     'DESCRIPTION = "\\\n'
+                                     '    The example library allows applications to query the values via a really \\\n'
+                                     '    simple and fast API. \\\n'
+                                     '"\n',
+                                 ),
+                                 (
+                                     'quote',
+                                     'DESCRIPTION = "\\\n'
+                                     '               The example library allows applications to query the values via \\\n'
+                                     '               a really simple and fast API. \\\n'
+                                     '"\n',
+                                 ),
+                             ],
+                             )
+    def test_fix_wrap(self, id_, style, expected):
+        from oelint_adv.__main__ import run
+        # the value moved out of the line of the opening quote is re-arranged in the same run
+        _input = ('DESCRIPTION = "The example library allows applications to query the values via a really simple \\\n'
+                  '               and fast API."\n')
+        _extra_opts = [
+            '--constantmods=+{m}'.format(m=self._create_tempfile('constmod', json.dumps({
+                'oelint-multilineident': {'style': [style], 'max-width': [80]},
+            }))),
+            '--rulefile={rf}'.format(rf=self._create_tempfile('rulefile', json.dumps({
+                'oelint.vars.multilinequote': 'info',
+                'oelint.vars.multilineident': 'info',
+            })))]
+        args = self._create_args_fix({'oelint_adv_test.bb': _input}, _extra_opts)
+        run(args)
+        with open(args.files[0]) as i:
+            assert i.read() == expected
+        args.fix = False
+        self.check_for_id(args, id_, 0)
+
+    def test_fix_wrap_ignore_vars(self):
+        from oelint_adv.__main__ import run
+        _input = ('DESCRIPTION = "The example library allows applications to query the values via a really simple \\\n'
+                  '               and fast API."\n')
+        _extra_opts = [
+            '--constantmods=+{m}'.format(m=self._create_tempfile('constmod', json.dumps({
+                'oelint-multilineident': {'max-width': [80], 'ignore-vars': ['DESCRIPTION']},
+            }))),
+            '--rulefile={rf}'.format(rf=self._create_tempfile('rulefile', json.dumps({
+                'oelint.vars.multilinequote': 'info',
+                'oelint.vars.multilineident': 'info',
+            })))]
+        args = self._create_args_fix({'oelint_adv_test.bb': _input}, _extra_opts)
+        run(args)
+        with open(args.files[0]) as i:
+            assert i.read() == ('DESCRIPTION = "\\\n'
+                                '    The example library allows applications to query the values via a really simple \\\n'
+                                '    and fast API. \\\n'
+                                '"\n')
+
     @pytest.mark.parametrize('id_', ['oelint.vars.multilinequote'])
     @pytest.mark.parametrize('input_',
                              [

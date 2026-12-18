@@ -3,7 +3,7 @@ from typing import List
 from oelint_parser.cls_stash import Stash
 
 from oelint_adv.cls_rule import Rule
-from oelint_adv.rule_base.multiline_helper import QUOTES, apply_segments, get_indent, get_items, get_quote_column, get_segments, get_style, has_blank_continuation, reindent
+from oelint_adv.rule_base.multiline_helper import QUOTES, apply_segments, get_indent, get_items, get_long_lines, get_quote_column, get_segments, get_style, has_blank_continuation, is_ignored, is_wrapped, reindent, wrap
 
 
 class VarMultiLineQuote(Rule):
@@ -58,6 +58,9 @@ class VarMultiLineQuote(Rule):
             if changed:
                 reindent(segments, first, indent)
                 segments[-1] = quote
+                # the value moved out of the line of the opening quote can be re-arranged now
+                if is_wrapped(i) and not is_ignored(i) and get_long_lines(segments):
+                    wrap(segments, indent)
             if apply_segments(i, segments):
                 res.append(_file)
         return res

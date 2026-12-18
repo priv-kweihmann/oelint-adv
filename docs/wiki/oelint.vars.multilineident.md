@@ -46,6 +46,9 @@ That includes the continuation lines of inline python expressions or shell state
 A closing quote on its own line always starts at the beginning of the line, whatever style is used.
 Which of the two styles is valid can be enforced through configuration, see below.
 
+The value of the variable `DESCRIPTION` is limited in line length as well,
+see the configuration below.
+
 The position of the opening and closing quotes is checked by
 [oelint.vars.multilinequote](https://github.com/priv-kweihmann/oelint-adv/blob/master/docs/wiki/oelint.vars.multilinequote.md)
 
@@ -61,6 +64,10 @@ A = "\
 
 The `--fix` will move every line to the indent of the style used.
 If no line uses a valid indent, the one closest to the indent of the first line is used.
+In the value of a variable with limited line length the words are re-arranged, so no line
+(indent, text and line continuation) is longer than the configured width. A single word that
+is longer than the width is kept on a line of its own.
+Values that contain inline python (`${@...}`) or a line continuation followed by blanks are never re-arranged.
 
 ## Configuration
 
@@ -101,6 +108,34 @@ which moves the value into a line of its own.
 {
     "oelint-multilineident": {
         "style": ["quote"]
+    }
+}
+```
+
+Variables whose value can't be indented, because the indent is part of the content,
+can be excluded through the constant `oelint-multilineident/ignore-vars` (list of variable names, default: empty).
+Ignored variables are neither reported nor changed by `--fix`.
+The name is compared without overrides, so `FOO:${PN}` is covered as well.
+
+```json
+{
+    "oelint-multilineident": {
+        "ignore-vars": ["FOO"]
+    }
+}
+```
+
+Lines of the listed variables must not be longer than the constant `oelint-multilineident/max-width`
+(list of integers, default: `[130]`, the last valid entry is used). The line length includes the indent
+and the line continuation. The variables are listed in the constant `oelint-multilineident/wrap-vars`
+(list of variable names, default: `["DESCRIPTION"]`). The name is compared without overrides.
+Use the `+` prefix of `--constantmods` to add more variables, or override the list with `[]` to disable the check.
+
+```json
+{
+    "oelint-multilineident": {
+        "max-width": [100],
+        "wrap-vars": ["DESCRIPTION", "FOO_DESC"]
     }
 }
 ```
