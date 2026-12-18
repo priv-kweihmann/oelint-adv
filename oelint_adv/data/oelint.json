@@ -131,6 +131,19 @@
             "SRC_URI"
         ]
     },
+    "oelint-multilineident": {
+        "ignore-vars": [],
+        "indent": [
+            4
+        ],
+        "max-width": [
+            80
+        ],
+        "wrap-vars": [
+            "DESCRIPTION",
+            "SUMMARY"
+        ]
+    },
     "oelint-require-file-ignore": [],
     "oelint-semicolon-vars": [
         "LIC_FILES_CHKSUM",
