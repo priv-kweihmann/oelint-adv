@@ -4,7 +4,7 @@ from oelint_parser.cls_item import FlagAssignment, Variable
 from oelint_parser.cls_stash import Stash
 
 from oelint_adv.cls_rule import Rule
-from oelint_adv.rule_base.multiline_helper import QUOTES, apply_segments, get_indent, get_items, get_quote_column, get_segments, get_style
+from oelint_adv.rule_base.multiline_helper import QUOTES, apply_segments, get_indent, get_items, get_long_lines, get_max_width, get_quote_column, get_segments, get_style, is_ignored, is_wrapped, wrap
 
 
 class VarMultiLineIndent(Rule):
@@ -61,23 +61,36 @@ class VarMultiLineIndent(Rule):
     def check(self, _file: str, stash: Stash) -> List[Rule.Finding]:
         res = []
         for i in get_items(stash, _file):
+            if is_ignored(i):
+                continue
             _, lines = self.__line_stats(i, get_segments(i))
             for index, actual, allowed in lines:
                 if actual not in allowed:
                     res += self.finding(i.Origin, i.InFileLine + index,
                                         self.format_message(a=actual, b=' or '.join(str(x) for x in allowed)),
                                         blockoffset=i.InFileLine)
+            if is_wrapped(i):
+                segments = get_segments(i)
+                for index in get_long_lines(segments):
+                    res += self.finding(i.Origin, i.InFileLine + index,
+                                        f'On a multiline assignment of {i.VarName}, line is {len(segments[index]) + 1} '
+                                        f'characters long, {get_max_width()} allowed',
+                                        blockoffset=i.InFileLine)
         return res
 
     def fix(self, _file: str, stash: Stash) -> List[str]:
         res = []
         for i in get_items(stash, _file):
+            if is_ignored(i):
+                continue
             segments = get_segments(i)
-            _, lines = self.__line_stats(i, segments)
+            indent, lines = self.__line_stats(i, segments)
             for index, actual, allowed in lines:
                 if actual not in allowed:
                     target = min(allowed, key=lambda x, a=actual: (abs(x - a), x))
                     segments[index] = ' ' * target + segments[index].lstrip()
+            if is_wrapped(i) and get_long_lines(segments):
+                wrap(segments, indent)
             if apply_segments(i, segments):
                 res.append(_file)
         return res
