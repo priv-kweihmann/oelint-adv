@@ -1,6 +1,6 @@
 from typing import List
 
-from oelint_parser.cls_item import Variable
+from oelint_parser.cls_item import Comment, Variable
 from oelint_parser.cls_stash import Stash
 from oelint_parser.constants import CONSTANTS
 
@@ -16,6 +16,37 @@ class VarsOrder(Rule):
 
     def __cleanname(self, _input: str) -> str:
         return _input.replace('$', '').replace('{', '').replace('}', '')
+
+    def fix(self, _file: str, stash: Stash) -> List[str]:
+        """Sort adjacent plain assignments without crossing comments or other statements."""
+        order = CONSTANTS.GetByPath('variables/order')
+        items = stash.GetItemsFor(filename=_file, nolink=True)
+        changed = []
+        block = []
+        previous = None
+        for item in [*items, None]:
+            if (isinstance(item, Variable) and not isinstance(previous, Comment) and
+                    item.VarName in order and not item.SubItem and
+                    item.VarOp.strip() == '=' and not item.InlineBlocks and
+                    item.RealRaw.endswith('\n') and item.RealRaw.count('\n') == 1 and
+                    self.finding(_file, item.InFileLine, appendix=self.__cleanname(item.VarName))):
+                block.append(item)
+            else:
+                for slot, source in zip(block, sorted(block, key=lambda x: order.index(x.VarName))):
+                    if source is slot:
+                        continue
+                    # InFileLine is read-only. Move the parsed assignment along with its text.
+                    moved = Variable(origin=source.Origin, line=slot.Line, infileline=slot.InFileLine,
+                                     rawtext=source.Raw, realraw=source.RealRaw, inline_blocks=source.InlineBlocks,
+                                     new_style_override_syntax=source.IsNewStyleOverrideSyntax,
+                                     name=source.VarName, value=source.VarValue, operator=source.VarOp)
+                    moved.IncludedFrom = source.IncludedFrom
+                    stash.Remove(slot)
+                    stash.Append(moved)
+                    changed = [_file]
+                block = []
+            previous = item
+        return changed
 
     def check(self, _file: str, stash: Stash) -> List[Rule.Finding]:
         res = []

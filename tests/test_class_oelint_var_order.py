@@ -35,6 +35,67 @@ VAR_ORDER = [
 
 class TestClassOelintVarOrder(TestBaseClass):
 
+    def __fix(self, recipe, extraopts=None):
+        """Run just the order rule and collect the exact recipe it would write."""
+        from oelint_adv.core import group_files, group_run
+        from oelint_adv.rule_base.rule_vars_order import VarsOrder
+
+        args = self._create_args_fix({'recipe.bb': recipe}, extraopts)
+        group, = group_files(args.files, args.mode)
+        issues, fixed = group_run(group, quiet=True, fix=True, rules=[VarsOrder()],
+                                  state=args.state, persistent=False)
+        return issues, fixed.get(args.files[0])
+
+    def test_fix_order(self):
+        recipe = 'LICENSE = "MIT"\nSUMMARY = "First"\nDESCRIPTION = "Details"\nSUMMARY = "Last"\n'
+        ordered = 'SUMMARY = "First"\nSUMMARY = "Last"\nDESCRIPTION = "Details"\nLICENSE = "MIT"\n'
+        assert self.__fix(recipe) == ([], ordered)
+        assert self.__fix(ordered) == ([], None)
+
+    def test_fix_custom_order(self):
+        mod = self._create_tempfile('order.json', '{"variables": {"order": ["LICENSE", "SUMMARY"]}}')
+        recipe = 'SUMMARY = "Title"\nLICENSE = "MIT"\n'
+        assert self.__fix(recipe, [f'--constantmods={mod}']) == ([], 'LICENSE = "MIT"\nSUMMARY = "Title"\n')
+
+    @pytest.mark.parametrize('separator', [
+        '\n',
+        '# Keep this comment with the summary\n',
+        'CUSTOM = "unlisted"\n',
+        'inherit cmake\n',
+        'AUTHOR := "${LICENSE}"\n',
+        'AUTHOR += "other"\n',
+        'AUTHOR:append = " other"\n',
+        'AUTHOR = "one \\\n    two"\n',
+        'AUTHOR = "${@d.getVar(\'LICENSE\')}"\n',
+    ])
+    def test_fix_keeps_boundaries(self, separator):
+        issues, fixed = self.__fix('LICENSE = "MIT"\n' + separator + 'SUMMARY = "Title"\n')
+        assert issues
+        assert fixed is None
+
+    def test_fix_preserves_leading_comment(self):
+        issues, fixed = self.__fix('# License terms\nLICENSE = "MIT"\nSUMMARY = "Title"\n')
+        assert issues
+        assert fixed is None
+
+    def test_fix_suppressed(self):
+        recipe = 'LICENSE = "MIT"\nSUMMARY = "Title"\n'
+        assert self.__fix(recipe, ['--suppress=oelint.var.order.SUMMARY']) == ([], None)
+
+    def test_fix_inline_suppression(self):
+        recipe = 'LICENSE = "MIT"\n# nooelint: oelint.var.order.SUMMARY\nSUMMARY = "Title"\n'
+        assert self.__fix(recipe) == ([], None)
+
+    def test_fix_separate_blocks(self):
+        recipe = 'DESCRIPTION = "Details"\nSUMMARY = "Title"\n\nSRCREV = "123"\nSRC_URI = "file://foo"\n'
+        ordered = 'SUMMARY = "Title"\nDESCRIPTION = "Details"\n\nSRC_URI = "file://foo"\nSRCREV = "123"\n'
+        assert self.__fix(recipe) == ([], ordered)
+
+    def test_fix_preserves_missing_newline(self):
+        issues, fixed = self.__fix('LICENSE = "MIT"\nSUMMARY = "Title"')
+        assert issues
+        assert fixed is None
+
     def __generate_sample_code(self, first, second):
         return '''
             {first} = "foo"

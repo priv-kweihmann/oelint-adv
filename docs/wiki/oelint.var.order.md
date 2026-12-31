@@ -20,6 +20,12 @@ set in the defined order.
 
 ## Ways to fix it
 
+Use ``--fix`` to sort adjacent single-line ``=`` assignments in the current file.
+The rule uses the configured ``variables/order`` list and keeps repeated assignments to the same variable in their original order.
+Blank lines, comments, unlisted variables and other statements separate groups.
+An assignment immediately after a comment stays in place, as do overrides, inline Python and other assignment operators.
+Review any remaining warnings manually.
+
 Variables should be set in the following order
 
 - SUMMARY
