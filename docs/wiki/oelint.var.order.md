@@ -26,7 +26,10 @@ Blank lines, comments, unlisted variables and other statements separate groups.
 An assignment immediately after a comment stays in place, as do overrides, inline Python and other assignment operators.
 Review any remaining warnings manually.
 
-Variables should be set in the following order
+To disable both the check and the fix, save ``{"variables": {"order": []}}`` in ``order.json``
+and pass ``--constantmods=order.json``.
+
+The following order comes from the default ``variables/order`` list in [oelint.json](../../oelint_adv/data/oelint.json).
 
 - SUMMARY
 - DESCRIPTION

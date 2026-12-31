@@ -20,8 +20,11 @@ class VarsOrder(Rule):
     def fix(self, _file: str, stash: Stash) -> List[str]:
         """Sort adjacent plain assignments without crossing comments or other statements."""
         order = CONSTANTS.GetByPath('variables/order')
+        if not order:
+            return []
+
         items = stash.GetItemsFor(filename=_file, nolink=True)
-        changed = []
+        changed = set()
         block = []
         previous = None
         for item in [*items, None]:
@@ -43,10 +46,10 @@ class VarsOrder(Rule):
                     moved.IncludedFrom = source.IncludedFrom
                     stash.Remove(slot)
                     stash.Append(moved)
-                    changed = [_file]
+                    changed.add(_file)
                 block = []
             previous = item
-        return changed
+        return list(changed)
 
     def check(self, _file: str, stash: Stash) -> List[Rule.Finding]:
         res = []

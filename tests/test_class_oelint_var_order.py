@@ -57,6 +57,29 @@ class TestClassOelintVarOrder(TestBaseClass):
         recipe = 'SUMMARY = "Title"\nLICENSE = "MIT"\n'
         assert self.__fix(recipe, [f'--constantmods={mod}']) == ([], 'LICENSE = "MIT"\nSUMMARY = "Title"\n')
 
+    def test_fix_empty_order(self):
+        mod = self._create_tempfile('order.json', '{"variables": {"order": []}}')
+        recipe = 'LICENSE = "MIT"\nSUMMARY = "Title"\n'
+        assert self.__fix(recipe, [f'--constantmods={mod}']) == ([], None)
+
+    def test_fix_reports_file_once(self):
+        from oelint_parser.cls_stash import Stash
+
+        from oelint_adv.rule_base.rule_vars_order import VarsOrder
+
+        recipe = 'DESCRIPTION = "Details"\nSUMMARY = "Title"\n\nSRCREV = "123"\nSRC_URI = "file://foo"\n'
+        args = self._create_args_fix({'recipe.bb': recipe})
+        path, = args.files
+        stash = Stash(quiet=True)
+        stash.AddFile(path)
+        stash.Finalize()
+        rule = VarsOrder()
+        rule.set_state(args.state)
+
+        # Check the rule's result before group_run deduplicates filenames.
+        assert rule.fix(path, stash) == [path]
+        assert rule.fix(path, stash) == []
+
     @pytest.mark.parametrize('separator', [
         '\n',
         '# Keep this comment with the summary\n',
